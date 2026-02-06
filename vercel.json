@@ -1,0 +1,72 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "api/**/*.js",
+      "use": "@vercel/node"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/audio",
+      "dest": "/api/audio-proxy.js",
+      "methods": ["GET", "OPTIONS"]
+    },
+    {
+      "src": "/api/search",
+      "dest": "/api/search-proxy.js",
+      "methods": ["GET", "OPTIONS"]
+    },
+    {
+      "src": "/",
+      "dest": "/api/audio-proxy.js"
+    }
+  ],
+  "env": {
+    "NODE_ENV": "production",
+    "CACHE_TTL": "86400",
+    "RATE_LIMIT_WINDOW": "900",
+    "RATE_LIMIT_MAX": "100"
+  },
+  "functions": {
+    "api/audio-proxy.js": {
+      "maxDuration": 30,
+      "memory": 1024
+    },
+    "api/search-proxy.js": {
+      "maxDuration": 10,
+      "memory": 512
+    }
+  },
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Access-Control-Allow-Methods",
+          "value": "GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS"
+        },
+        {
+          "key": "Access-Control-Allow-Headers",
+          "value": "Origin, X-Requested-With, Content-Type, Accept, Range"
+        },
+        {
+          "key": "Access-Control-Expose-Headers",
+          "value": "Content-Length, Content-Range"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    }
+  ]
+}
